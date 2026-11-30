@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\UserOtpFor;
@@ -10,7 +12,10 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** @property UserOtpFor $otp_for */
+/**
+ * @property UserOtpFor $otp_for
+ * @property int $created_at
+ */
 #[Fillable([
     'user_id',
     'otp',
