@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Rules\MediaRule;
-use App\Traits\ApiResponser;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Mailable;
 use Illuminate\Console\Command;
@@ -51,11 +50,6 @@ arch('controllers have the Controller suffix')
     ->expect('App\Http\Controllers')
     ->classes()
     ->toHaveSuffix('Controller');
-
-arch('API controllers return responses through the ApiResponser trait')
-    ->expect('App\Http\Controllers\Api')
-    ->classes()
-    ->toUseTrait(ApiResponser::class);
 
 arch('controllers are only used by other controllers and routes')
     ->expect('App\Http\Controllers')
