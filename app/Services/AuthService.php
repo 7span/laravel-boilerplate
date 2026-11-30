@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use App\Models\User;
@@ -204,7 +206,7 @@ class AuthService
             throw new CustomException(__('message.invalid_otp'));
         }
 
-        $expiresAt = Date::createFromTimestamp($userOtp->created_at)
+        $expiresAt = Date::createFromTimestamp($userOtp->getAttribute('created_at'))
             ->addMinutes(config('site.otp.expiration_time_in_minutes'));
 
         if ($expiresAt->isPast()) {

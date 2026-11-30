@@ -3,6 +3,7 @@
 echo "Running Pint..."
 ./vendor/bin/pint
 
+./vendor/bin/pint app --config=pint-app.json
 echo "Re-staging fixes..."
 git add -u
 

@@ -1,0 +1,9 @@
+{
+    "extend": "pint.json",
+    "rules": {
+        "declare_strict_types": true,
+        "declare_equal_normalize": {
+            "space": "none"
+        }
+    }
+}

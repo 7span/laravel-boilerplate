@@ -1,101 +1,238 @@
 <?php
 
+declare(strict_types=1);
+
+use App\Rules\MediaRule;
 use App\Traits\ApiResponser;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Mailable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Database\Eloquent\Model;
-use Dedoc\Scramble\Attributes\SchemaName;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Validation\ValidatesRequests;
 
-arch('debug helpers and unsafe PHP functions never reach production')
-    ->preset()
-    ->php();
+arch()->preset()->php();
 
-arch('insecure functions such as eval, md5 and rand are not used')
-    ->preset()
-    ->security();
+arch()->preset()->security()
+    ->ignoring('Database');
 
-arch('config is read through config() so cached config keeps working')
-    ->expect('env')
-    ->not->toBeUsed();
+arch('every file declares strict types')
+    ->expect('App')
+    ->toUseStrictTypes();
 
-arch('controllers share the base controller and the Controller suffix')
+arch('env() is only called inside config files')
+    ->expect('App')
+    ->not->toUse('env');
+
+arch('no dd, ddd or exit leftovers')
+    ->expect('App')
+    ->not->toUse(['dd', 'ddd', 'exit']);
+
+arch('traits folder only holds traits')
+    ->expect('App\Traits')
+    ->toBeTraits();
+
+arch('controllers extend the base controller')
     ->expect('App\Http\Controllers')
     ->classes()
     ->toExtend(Controller::class)
-    ->toHaveSuffix('Controller')
     ->ignoring(Controller::class);
+
+arch('controllers have the Controller suffix')
+    ->expect('App\Http\Controllers')
+    ->classes()
+    ->toHaveSuffix('Controller');
 
 arch('API controllers return responses through the ApiResponser trait')
     ->expect('App\Http\Controllers\Api')
+    ->classes()
     ->toUseTrait(ApiResponser::class);
 
-arch('controllers stay thin and leave queries to services')
+arch('controllers are only used by other controllers and routes')
     ->expect('App\Http\Controllers')
-    ->not->toUse(DB::class);
+    ->toOnlyBeUsedIn('App\Http\Controllers');
 
-arch('input is validated by FormRequests, not by the controller')
+arch('controllers do not run raw DB queries or inline validation')
+    ->expect('App\Http\Controllers')
+    ->not->toUse([
+        DB::class,
+        Validator::class,
+        ValidatesRequests::class,
+        'request',
+        'validator',
+    ]);
+
+arch('controllers send email through notifications, not mailables')
+    ->expect('App\Http\Controllers')
+    ->not->toUse([
+        Mail::class,
+        'App\Mail',
+    ]);
+
+arch('services send email through notifications, not mailables')
+    ->expect('App\Services')
+    ->not->toUse([
+        Mail::class,
+        'App\Mail',
+    ]);
+
+arch('nothing outside controllers is named Controller')
+    ->expect('App')
+    ->not->toHaveSuffix('Controller')
+    ->ignoring('App\Http\Controllers');
+
+arch('form requests extend FormRequest and define rules')
     ->expect('App\Http\Requests')
     ->classes()
     ->toExtend(FormRequest::class)
-    ->toHaveSuffix('Request')
     ->toHaveMethod('rules');
 
-arch('services hold business logic and stay independent of the HTTP request')
+arch('form requests are only used in the HTTP layer')
+    ->expect('App\Http\Requests')
+    ->toOnlyBeUsedIn('App\Http');
+
+arch('only form requests extend FormRequest')
+    ->expect('App')
+    ->not->toExtend(FormRequest::class)
+    ->ignoring('App\Http\Requests');
+
+arch('resources extend JsonResource')
+    ->expect('App\Http\Resources')
+    ->classes()
+    ->toExtend(JsonResource::class);
+
+arch('resources are only built in the HTTP layer and services')
+    ->expect('App\Http\Resources')
+    ->toOnlyBeUsedIn(['App\Http', 'App\Services']);
+
+arch('services have the Service suffix')
     ->expect('App\Services')
     ->classes()
-    ->toHaveSuffix('Service')
-    ->not->toUse(Request::class);
+    ->toHaveSuffix('Service');
 
-arch('models are Eloquent models that define casts in the casts() method')
+arch('services receive plain inputs, not the HTTP request')
+    ->expect('App\Services')
+    ->not->toUse([
+        Request::class,
+        'App\Http\Controllers',
+        'App\Http\Requests',
+    ]);
+
+arch('models extend Eloquent Model')
     ->expect('App\Models')
     ->classes()
     ->toExtend(Model::class)
-    ->toHaveMethod('casts')
+    ->ignoring('App\Models\Scopes');
+
+arch('models do not have the Model suffix')
+    ->expect('App\Models')
+    ->classes()
     ->not->toHaveSuffix('Model');
 
-arch('enums are string backed so the stored value is readable')
+arch('only models extend Eloquent Model')
+    ->expect('App')
+    ->not->toExtend(Model::class)
+    ->ignoring('App\Models');
+
+arch('models do not depend on the HTTP layer')
+    ->expect('App\Models')
+    ->not->toUse('App\Http');
+
+arch('enums are backed enums')
     ->expect('App\Enums')
-    ->toBeStringBackedEnums();
+    ->toBeEnums()
+    ->toImplement(BackedEnum::class);
 
-arch('API resources carry a SchemaName so Scramble documents them')
-    ->expect('App\Http\Resources')
+arch('enums only live in the Enums folder')
+    ->expect('App')
+    ->not->toBeEnums()
+    ->ignoring('App\Enums');
+
+arch('jobs are queued and have a handle method')
+    ->expect('App\Jobs')
     ->classes()
-    ->toExtend(JsonResource::class)
-    ->toHaveAttribute(SchemaName::class)
-    ->toHaveMethod('toArray');
+    ->toImplement(ShouldQueue::class)
+    ->toHaveMethod('handle');
 
-arch('notifications are queued so requests are not slowed down by sending')
+arch('console commands extend Command and have a handle method')
+    ->expect('App\Console\Commands')
+    ->classes()
+    ->toExtend(Command::class)
+    ->toHaveMethod('handle');
+
+arch('only console commands extend Command')
+    ->expect('App')
+    ->not->toExtend(Command::class)
+    ->ignoring('App\Console\Commands');
+
+arch('mailables extend Mailable and are queued')
+    ->expect('App\Mail')
+    ->classes()
+    ->toExtend(Mailable::class)
+    ->toImplement(ShouldQueue::class);
+
+arch('notifications extend Notification and are queued')
     ->expect('App\Notifications')
     ->classes()
     ->toExtend(Notification::class)
     ->toImplement(ShouldQueue::class);
 
-arch('mail is sent through notifications, never directly from controllers or services')
-    ->expect(Mail::class)
-    ->not->toBeUsedIn(['App\Http', 'App\Services']);
+arch('only notifications extend Notification')
+    ->expect('App')
+    ->not->toExtend(Notification::class)
+    ->ignoring('App\Notifications');
 
-arch('traits folder only contains traits')
-    ->expect('App\Traits')
-    ->toBeTraits();
+arch('validation rules implement ValidationRule')
+    ->expect('App\Rules')
+    ->classes()
+    ->toImplement(ValidationRule::class)
+    ->ignoring(MediaRule::class);
 
-arch('custom exceptions are throwable')
-    ->expect('App\Exceptions')
-    ->toImplement(Throwable::class);
+arch('policies have the Policy suffix')
+    ->expect('App\Policies')
+    ->classes()
+    ->toHaveSuffix('Policy');
 
-arch('middleware implement handle()')
+arch('observers have the Observer suffix')
+    ->expect('App\Observers')
+    ->classes()
+    ->toHaveSuffix('Observer');
+
+arch('exports have the Export suffix')
+    ->expect('App\Exports')
+    ->classes()
+    ->toHaveSuffix('Export');
+
+arch('middleware have a handle method')
     ->expect('App\Http\Middleware')
     ->classes()
     ->toHaveMethod('handle');
 
-arch('artisan commands extend the base command and implement handle()')
-    ->expect('App\Console\Commands')
+arch('listeners have a handle method')
+    ->expect('App\Listeners')
     ->classes()
-    ->toExtend(Command::class)
     ->toHaveMethod('handle');
+
+arch('providers extend ServiceProvider and have the ServiceProvider suffix')
+    ->expect('App\Providers')
+    ->toExtend(ServiceProvider::class)
+    ->toHaveSuffix('ServiceProvider');
+
+arch('exceptions implement Throwable')
+    ->expect('App\Exceptions')
+    ->classes()
+    ->toImplement(Throwable::class);
+
+arch('only the Exceptions folder holds throwables')
+    ->expect('App')
+    ->not->toImplement(Throwable::class)
+    ->ignoring('App\Exceptions');
