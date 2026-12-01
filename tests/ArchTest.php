@@ -21,8 +21,7 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 
 arch()->preset()->php();
 
-arch()->preset()->security()
-    ->ignoring('Database');
+arch()->preset()->security();
 
 arch('every file declares strict types')
     ->expect('App')
