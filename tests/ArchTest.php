@@ -23,13 +23,13 @@ arch()->preset()->php();
 
 arch()->preset()->security();
 
-arch('every file declares strict types')
+arch('app files declare strict types')
     ->expect('App')
     ->toUseStrictTypes();
 
 arch('env() is only called inside config files')
-    ->expect('App')
-    ->not->toUse('env');
+    ->expect('env')
+    ->not->toBeUsed();
 
 arch('no dd, ddd or exit leftovers')
     ->expect(['dd', 'ddd', 'exit'])
@@ -50,11 +50,11 @@ arch('controllers have the Controller suffix')
     ->classes()
     ->toHaveSuffix('Controller');
 
-arch('controllers are only used by other controllers')
+arch('nothing outside controllers depends on a controller')
     ->expect('App\Http\Controllers')
     ->toOnlyBeUsedIn('App\Http\Controllers');
 
-arch('controllers do not run raw DB queries or inline validation')
+arch('controllers delegate raw queries, validation and request input')
     ->expect('App\Http\Controllers')
     ->not->toUse([
         DB::class,
@@ -112,7 +112,7 @@ arch('services have the Service suffix')
     ->classes()
     ->toHaveSuffix('Service');
 
-arch('services receive plain inputs, not the HTTP request')
+arch('services do not use the request, controllers or form requests')
     ->expect('App\Services')
     ->not->toUse([
         Request::class,
