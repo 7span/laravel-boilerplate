@@ -32,8 +32,8 @@ arch('env() is only called inside config files')
     ->not->toUse('env');
 
 arch('no dd, ddd or exit leftovers')
-    ->expect('App')
-    ->not->toUse(['dd', 'ddd', 'exit']);
+    ->expect(['dd', 'ddd', 'exit'])
+    ->not->toBeUsed();
 
 arch('traits folder only holds traits')
     ->expect('App\Traits')
@@ -50,7 +50,7 @@ arch('controllers have the Controller suffix')
     ->classes()
     ->toHaveSuffix('Controller');
 
-arch('controllers are only used by other controllers and routes')
+arch('controllers are only used by other controllers')
     ->expect('App\Http\Controllers')
     ->toOnlyBeUsedIn('App\Http\Controllers');
 
