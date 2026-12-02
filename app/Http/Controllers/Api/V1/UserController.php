@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Api\V1;
 
 use App\Models\User;
@@ -30,7 +32,7 @@ class UserController extends Controller
      */
     public function me(): JsonResponse
     {
-        $user = $this->userService->resource((int) auth()->id());
+        $user = $this->userService->resource(auth()->id());
 
         return $this->resource(new UserResource($user));
     }
