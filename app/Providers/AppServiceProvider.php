@@ -108,8 +108,15 @@ class AppServiceProvider extends ServiceProvider
         });
     }
 
+    /**
+     * Scramble is a dev dependency, so this is skipped when the app is installed with `--no-dev`.
+     */
     protected function configureApiDocumentation(): void
     {
+        if (! class_exists(Scramble::class)) {
+            return;
+        }
+
         // The user API, which is every route outside the admin prefix.
         Scramble::configure()
             ->routes(fn (Route $route): bool => Str::startsWith($route->uri, 'api/')

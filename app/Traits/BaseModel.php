@@ -6,6 +6,7 @@ namespace App\Traits;
 
 use App\Models\Media;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\AllowedInclude;
@@ -118,12 +119,12 @@ trait BaseModel
     }
 
     /** @return QueryBuilder<static> */
-    public function getQB(): QueryBuilder
+    public function getQB(?Request $request = null): QueryBuilder
     {
         $this->addMediaToIncludes();
         $this->renameRelationFieldKeys();
 
-        $queryBuilder = QueryBuilder::for(static::class)
+        $queryBuilder = QueryBuilder::for(static::class, $request)
             ->allowedFields(...$this->getQueryFieldsWithRelationship())
             ->allowedIncludes(...$this->getAllowedIncludes())
             ->allowedFilters(...$this->getAllowedFilters());

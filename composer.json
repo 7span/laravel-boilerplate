@@ -3,12 +3,14 @@
     "name": "laravel/laravel",
     "type": "project",
     "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.5",
         "aws/aws-sdk-php": "^3.390",
-        "dedoc/scramble": "^0.13.38",
         "laravel-notification-channels/onesignal": "^2.8",
         "laravel/framework": "^13.8",
         "laravel/horizon": "^5.48",
@@ -23,6 +25,8 @@
         "spatie/laravel-query-builder": "^7.3"
     },
     "require-dev": {
+        "beyondcode/laravel-query-detector": "^2.3",
+        "dedoc/scramble": "^0.13.38",
         "ekino/phpstan-banned-code": "^3.2",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.10",
