@@ -1,12 +1,15 @@
 {
     "agents": [
-        "cursor",
-        "claude_code"
+        "claude_code",
+        "kiro"
     ],
     "cloud": false,
     "guidelines": true,
     "mcp": true,
     "nightwatch": false,
+    "packages": [
+        "spatie/laravel-permission"
+    ],
     "sail": false,
     "skills": [
         "infer-conventions",
@@ -16,8 +19,8 @@
         "passport-development",
         "telescope-debugging",
         "tailwindcss-development",
-        "laravel-api-generator",
-        "laravel-review-pr",
-        "php-guidelines-from-7span"
+        "laravel-permission-development",
+        "laravel",
+        "laravel-review-pr"
     ]
 }

@@ -219,10 +219,16 @@ The Husky `pre-commit` hook runs Pint, re-stages the fixes, then runs PHPStan.
 ### AI Assistance
 
 -   `.ai/guidelines/basic-guidelines.md`: project coding guidelines for AI agents
--   `.ai/skills/laravel-api-generator`: scaffold API modules following this boilerplate's conventions
+-   `.agents/skills/laravel`: Laravel API architecture, PHP standards, naming, responses, and Scramble documentation
 -   `.ai/skills/laravel-review-pr`: review a GitHub PR against the project rules
--   `.ai/skills/php-guidelines-from-7span`: 7Span PHP standards
--   Laravel Boost is installed (`composer require laravel/boost --dev` already done) and wired up for Claude Code and Cursor
+-   Laravel Boost skills: general framework and package guidance
+-   Laravel Boost is installed (`composer require laravel/boost --dev` already done) and configured for Claude Code and Kiro
+
+Project guidelines live in `.ai/guidelines`, and project owned skills live in `.ai/skills`. Keep `.ai` and `.agents` as separate directories. Boost targets Claude Code and Kiro as configured in `boost.json`. Edit the guideline sources, then regenerate the agent instructions and skills with `php artisan boost:update --no-discover --no-interaction`.
+
+The skills.sh installation of `7span/skills` owns `.agents/skills/laravel` and is tracked in `skills-lock.json`. The `.ai/skills/laravel` symlink points to `.agents/skills/laravel`, letting Boost distribute that same skill to both agents without duplicating its source. Use `npx skills update` to update skills.sh installations, then run the Boost update command to synchronize agent files. Boost updates do not fetch new versions of the skills.sh skill.
+
+Keep `.claude/skills` and `.kiro/skills` as separate directories managed by the installers. Boost copies its packaged skills and links project skills when supported. Make persistent project changes in `.ai`, rather than editing generated copies.
 
 ---
 

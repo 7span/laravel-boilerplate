@@ -22,7 +22,7 @@ Only create documentation files when explicitly requested, except for plan files
 
 ## Coding Standards
 
-When working with Laravel/PHP projects, always use the php-guidelines-from-7span skill.
+When working with Laravel/PHP projects, always use the laravel skill.
 
 ## Git
 
