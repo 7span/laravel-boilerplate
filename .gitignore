@@ -12,6 +12,7 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/api-contracts
 /auth.json
 /node_modules
 /public/build
