@@ -25,7 +25,7 @@ Only create documentation files when explicitly requested, except for plan files
 
 ## Coding Standards
 
-When working with Laravel/PHP projects, always use the php-guidelines-from-7span skill.
+When working with Laravel/PHP projects, always use the laravel skill.
 
 ## Git
 
@@ -126,7 +126,7 @@ Before relying on a package's API, confirm its installed version:
 
 ## Skills Activation
 
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain—don't wait until you're stuck.
+This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
 
 ## Conventions
 

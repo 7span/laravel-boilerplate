@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "laravel": {
+      "commit": "308ebf0d726a489eedec50d38f444d9a0a5e8f8e",
+      "computedHash": "a7a96f0b2b283b2a22e8d5c9e79d0196ed1250ed1b91411dd8fdad6b4d50bd78",
+      "skillPath": "7span-skills/laravel/SKILL.md",
+      "source": "7span/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
