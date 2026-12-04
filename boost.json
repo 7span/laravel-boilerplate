@@ -1,12 +1,26 @@
 {
     "agents": [
-        "cursor"
+        "claude_code",
+        "kiro"
     ],
+    "cloud": false,
     "guidelines": true,
-    "herd_mcp": false,
     "mcp": true,
+    "nightwatch": false,
+    "packages": [
+        "spatie/laravel-permission"
+    ],
     "sail": false,
     "skills": [
-        "livewire-development"
+        "infer-conventions",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "configuring-horizon",
+        "passport-development",
+        "telescope-debugging",
+        "tailwindcss-development",
+        "laravel-permission-development",
+        "laravel",
+        "laravel-review-pr"
     ]
 }

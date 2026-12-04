@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Enums;
 
 enum UserOtpFor: string
@@ -9,9 +11,6 @@ enum UserOtpFor: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::FORGOT_PASSWORD => 'Forgot Password',
-            self::EMAIL_VERIFICATION => 'Email Verification',
-        };
+        return __('enum.' . $this->value);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Media;
@@ -17,10 +19,10 @@ class MediaController extends Controller
 {
     use ApiResponser;
 
-    public function __construct(private MediaService $mediaService) {}
+    public function __construct(private readonly MediaService $mediaService) {}
 
     /**
-     * Delete.
+     * Delete media.
      *
      * @response array{message: string}
      */

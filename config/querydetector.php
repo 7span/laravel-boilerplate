@@ -30,8 +30,7 @@ return [
     /*
      * Here you can set a specific log channel to write to
      * in case you are trying to isolate queries or have a lot
-     * going on in the laravel.log. Defaults to query_detector channel
-     * which writes to a separate log file.
+     * going on in the laravel.log. Defaults to laravel.log though.
      */
     'log_channel' => env('QUERY_DETECTOR_LOG_CHANNEL', 'query_detector'),
 

@@ -6,12 +6,13 @@
 <h1 align="center">Laravel Boilerplate</h1>
 
 <p align="center">
-  <b>A robust starter project using <code>Laravel 12</code> for rapid, modern API development.</b><br>
+  <b>A robust starter project using <code>Laravel 13</code> for rapid, modern API development.</b><br>
   <i>Clean structure, best practices, authentication, and a suite of developer tools out of the box.</i>
 </p>
 
 <p align="center">
-  <img alt="Laravel" src="https://img.shields.io/badge/Laravel-12.x-red?logo=laravel&logoColor=white">
+  <img alt="Laravel" src="https://img.shields.io/badge/Laravel-13.x-red?logo=laravel&logoColor=white">
+  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.5%2B-777bb4?logo=php&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg">
   <img alt="Code Style" src="https://img.shields.io/badge/code%20style-pint-ff69b4">
 </p>
@@ -22,44 +23,48 @@
 
 ```bash
 # 1. Clone the repository
-$ git clone <your-repo-url>
-$ cd laravel-boilerplate
+git clone <your-repo-url>
+cd laravel-boilerplate
 
 # 2. Install dependencies
-$ composer install
-$ npm install && npm run build
+composer install
+npm install && npm run build
 
 # 3. Copy .env and configure
-$ cp .env.example .env
+cp .env.example .env
 
 # 4. Configure Git hooks (Husky)
-$ git config core.hooksPath .husky
+git config core.hooksPath .husky
 
 # 5. Generate app key
-$ php artisan key:generate
+php artisan key:generate
 
 # 6. Run migrations and seeders
-$ php artisan migrate --seed
+php artisan migrate --seed
 
-# 7. Start the server
-$ php artisan serve
+# 7. Set up Laravel Passport (encryption keys + personal access client)
+php artisan passport:keys
+php artisan passport:client --personal
+
+# 8. Start the server
+php artisan serve
 ```
 
 ---
 
 ## ✨ Features & Packages
 
--   **[Authentication (Laravel Passport)](https://laravel.com/docs/12.x/passport)**
--   **[Role & Permission Management (Spatie Laravel Permission)](https://spatie.be/docs/laravel-permission/v6/introduction)**
+-   **[Authentication (Laravel Passport)](https://laravel.com/docs/13.x/passport)**
+-   **[Role & Permission Management (Spatie Laravel Permission)](https://spatie.be/docs/laravel-permission)**
+-   **[Query Filtering & Sorting (Spatie Query Builder)](https://spatie.be/docs/laravel-query-builder)**
 -   **[Media/File Management (Plank Mediable)](https://github.com/plank/laravel-mediable)**
--   **[API Documentation (L5-Swagger)](https://github.com/DarkaOnLine/L5-Swagger)**
--   **[Request Monitoring (Laravel Telescope)](https://laravel.com/docs/12.x/telescope)**
+-   **[API Documentation (Scramble)](https://scramble.dedoc.co/)**
+-   **[Request Monitoring (Laravel Telescope)](https://laravel.com/docs/13.x/telescope)**
 -   **[Log Management (Log Viewer)](https://github.com/opcodesio/log-viewer)**
--   **[Queue Monitoring (Laravel Horizon)](https://laravel.com/docs/12.x/horizon)**
--   **[Performance Monitoring (Laravel Pulse)](https://laravel.com/docs/12.x/pulse)**
--   **[Code Style (Laravel Pint)](https://laravel.com/docs/12.x/pint)**
+-   **[Queue Monitoring (Laravel Horizon)](https://laravel.com/docs/13.x/horizon)**
+-   **[Code Style (Laravel Pint)](https://laravel.com/docs/13.x/pint)**
 -   **[Static Analysis (Larastan/PHPStan)](https://github.com/larastan/larastan)**
--   **[Universal Developer Panel Protection (Littlegatekeeper)](https://github.com/spatie/laravel-littlegatekeeper)**
+-   **[AI-assisted development (Laravel Boost)](https://laravel.com/docs/13.x/boost)**
 
 ---
 
@@ -67,36 +72,39 @@ $ php artisan serve
 
 > In addition to standard Laravel variables, set these in your `.env`:
 
--   `FRONT_WEBSITE_URL` — The URL of your frontend application
--   `MASTER_PASSWORD` — Master password for privileged/admin operations
--   `MASTER_OTP` — Master OTP code for bypassing OTP verification
--   `DEVELOPER_USERNAME` / `DEVELOPER_PASSWORD` — Credentials for the developer panel
--   `LOG_DAILY_DAYS` — Days to retain log files takes 30 days default
--   `TELESCOPE_ENABLED` — Enable/disable Laravel Telescope
--   `CDN_ENABLE` — Enable/disable CDN usage for media URLs
--   `CDN_URL` — The base URL of your CDN for media assets
--   `ONESIGNAL_APP_ID` / `ONESIGNAL_API_KEY` — Your OneSignal App ID and API Key for push notifications
--   `NOTIFICATION_ENABLED` — Enable or disable the notification system (true/false)
+-   `FRONT_WEBSITE_URL`: The URL of your frontend application
+-   `MASTER_PASSWORD`: Master password for privileged/admin operations
+-   `MASTER_OTP`: Master OTP code for bypassing OTP verification
+-   `DEVELOPER_USERNAME` / `DEVELOPER_PASSWORD`: Credentials for the developer panel
+-   `TELESCOPE_PATH` / `HORIZON_PATH`: Override developer tool paths (default `developer/telescope`, `developer/horizon`)
+-   `LOG_DAILY_DAYS`: Days to retain log files (default 30)
+-   `TELESCOPE_ENABLED`: Enable/disable Laravel Telescope
+-   `CDN_ENABLE`: Enable/disable CDN usage for media URLs
+-   `CDN_URL`: The base URL of your CDN for media assets
+-   `TEMP_FILE_DELETE_AFTER_DAYS`: Days before temp uploads are deleted (default 2)
+-   `SOFT_DELETE_RETENTION_DAYS`: Days to keep soft deleted records (default 90)
+-   `ONESIGNAL_APP_ID` / `ONESIGNAL_API_KEY`: Your OneSignal App ID and API Key for push notifications
+-   `NOTIFICATION_ENABLED`: Enable or disable the notification system (true/false)
 
 ---
 
 ## 🗂️ Custom Configuration File Structure
 
--   `site.php` — Site-wide settings (frontend URL, pagination, roles, OTP, user status)
--   `media.php` — Media/file upload settings (tags, directories, CDN, types, MIME mappings)
--   `aws.php` — AWS credentials/settings for S3 and related services
+-   `site.php`: Site-wide settings (frontend URL, pagination, master password, notifications, roles, OTP, soft delete retention)
+-   `media.php`: Media/file upload settings (tags, directories, CDN, types, MIME mappings)
+-   `developer.php`: Developer panel credentials and login settings
 
 ---
 
 ## 🌍 Localization File Structure
 
-Localization files are in `resources/lang/en/`:
+Localization files are in `lang/en/`:
 
--   `email.php` — Email-related strings
--   `entity.php` — Entity names/messages
--   `message.php` — General messages
--   `status.php` — Status labels/messages
--   `notification.php` — Notification titles and descriptions
+-   `auth.php`: Authentication strings
+-   `email.php`: Email-related strings
+-   `enum.php`: Enum labels
+-   `message.php`: General messages
+-   `validation.php`: Validation messages
 
 Each file returns an array of key-value pairs for use with Laravel's `__()` and `trans()` functions.
 
@@ -104,47 +112,46 @@ Each file returns an array of key-value pairs for use with Laravel's `__()` and 
 
 ## 📦 API Overview
 
+All API routes are versioned and registered in `routes/api-v1.php` under the `api/v1` prefix, and admin routes in `routes/admin-v1.php` under the `api/v1/admin` prefix (see `bootstrap/app.php`).
+
 ### Supported Endpoints
 
--   **Auth:** Register, Login, Logout, Get Profile, Forget Password (OTP), Reset Password
--   **User:** Update Profile, Change Password, Change Status (Admin)
+-   **Auth:** Register, Login, Logout, Get Profile, Forgot Password (OTP), Verify OTP, Reset Password
+-   **User:** Update Profile, Change Password, Update Locale, Change Status (Admin)
+-   **Notification:** List, Unread count, Mark as read/unread
 -   **Country:** List countries (with filters)
 -   **Language:** List languages
--   **Master Settings:** List and detail endpoints
+-   **Settings (Admin):** List and update
 -   **Signed URL:** Generate signed URLs for file uploads
 
-> API documentation is auto-generated and available at `/api/documentation` via Swagger (L5-Swagger).
+> API documentation is auto-generated by Scramble and available at `/developer/docs/api`.
 
 ### API Folder Structure
 
--   `app/Http/Controllers/Api/` — API controllers (RESTful, thin, service-driven)
--   `app/Http/Requests/` — FormRequest classes for validation
--   `app/Http/Resources/` — API resource and collection transformers
--   `app/Services/` — Business logic and service classes
--   `app/Models/` — Eloquent models
--   `app/Rules/` — Custom validation rules
--   `app/Libraries/` — Libraries classes
+-   `app/Http/Controllers/Api/`: API controllers (RESTful, thin, service-driven)
+-   `app/Http/Requests/`: FormRequest classes for validation
+-   `app/Http/Resources/`: API resource transformers
+-   `app/Services/`: Business logic and service classes
+-   `app/Models/`: Eloquent models
+-   `app/Rules/`: Custom validation rules
+-   `app/Enums/`: Enums for statuses and typed constants (`UserStatus`, `CountryStatus`, `DeviceType`, `UserOtpFor`)
+-   `app/Traits/`: Reusable model/controller traits
+-   `app/Libraries/`: Helper classes (`Helper`, `MediaHelper`)
+-   `app/Notifications/`: Notification classes (`WelcomeUser`, `ForgotPasswordOtp`)
+-   `app/Exceptions/`: `CustomException` for consistent API errors
 
-## 🛠️ Generate Custom Swagger Documentation with Minimal Code in Controllers
+### Reusable Traits
 
-Your custom Swagger setup lives in the `app/Swagger/` directory.
+-   `ApiResponser`: Standardised success/error JSON responses
+-   `BaseModel`: Shared model conventions, `getQB()` builds the Spatie Query Builder (filters, sorts, includes)
+-   `PaginationTrait`: Paginates list queries using the `limit` param
+-   `ResourceFilterable`: Returns only the loaded attributes and appends in API resources
+-   `HasTranslations`: Locale-aware attribute accessors
+-   `HasUserActions`: Auto-fills created by / updated by / deleted by user IDs
 
-📁 Folder Structure
+### Exception Handling
 
-- app/Swagger/Processors/
-Contains custom processors used to dynamically generate Swagger documentation (e.g., auto-generating request bodies, responses, etc.).
-
-⚙️ Setup Instructions
-
-- To enable your custom processors, add the following entry inside the processors array in the l5-swagger.php configuration file (located in config/):
-
-- new \App\Swagger\Processors\SuccessResponsesProcessor(),
-
-🚀 What This Provides
-
-- Automatically generates Swagger documentation based on Form Request rules.
-- Allows you to write minimal or no OpenAPI annotations in controllers.
-- Supports customizing, extending, or skipping auto-generation when needed.
+`bootstrap/app.php` converts API `404`s into localized `CustomException` messages for both missing models (`... data not found`) and unknown routes (`route ... not found`), so clients always get a consistent JSON error shape.
 
 ---
 
@@ -152,8 +159,9 @@ Contains custom processors used to dynamically generate Swagger documentation (e
 
 ### Custom Artisan Commands
 
--   `php artisan telescope:clear` — Clears all entries/data from Laravel Telescope
--   `php artisan pulse:clear` — Clears all entries/data from Laravel Pulse
+-   `php artisan media:delete-temp-files`: Deletes expired temp files (runs daily)
+-   `php artisan system:hard-delete-data {--dry-run}`: Permanently deletes soft deleted records older than `SOFT_DELETE_RETENTION_DAYS`
+-   `php artisan telescope:clear`: Clears all entries/data from Laravel Telescope
 
 ### Custom Validation Rules & Libraries
 
@@ -171,32 +179,34 @@ Contains custom processors used to dynamically generate Swagger documentation (e
 
 ### Notification System
 
--   This boilerplate includes a robust notification system using Laravel's native features.
-
-    -   **Channels Supported:** Database, Email, and optional custom channels (e.g., SMS).
-    -   **How It Works:** Notifications are created as classes in `app/Notifications/`. You can add new notification types by creating additional classes in this directory.
-    -   **API Integration:** Endpoints are available for listing, marking as read/unread, and managing user notifications.
-
-> See the `app/Notifications/` directory and related controllers/services for implementation details.
+-   **Notification classes:** `app/Notifications/` (`WelcomeUser`, `ForgotPasswordOtp`), sent by mail.
+-   **Custom channels:** `app/Channels/` (`DatabaseChannel` for database notifications, `UserOneSignalChannel` for push).
+-   **API Integration:** Endpoints are available for listing, unread count, and marking notifications as read/unread.
 
 ---
 
-## 🧑‍💻 Developer Tools
+## 🧑💻 Developer Tools
 
 ### Developer Panel
 
--   `/developer/telescope` — Laravel Telescope
--   `/developer/log-viewer` — Log Viewer
--   `/developer/pulse` — Laravel Pulse
--   `/developer/login` — Login for developer tools
+| Path                        | Tool                     |
+| --------------------------- | ------------------------ |
+| `/developer/login`          | Login for developer area |
+| `/developer/dashboard`      | Developer dashboard      |
+| `/developer/telescope`      | Laravel Telescope        |
+| `/developer/horizon`        | Laravel Horizon          |
+| `/developer/log-viewer`     | Log Viewer               |
+| `/developer/docs/api`       | API documentation UI     |
+
 -   **Authentication:** Protected by `DEVELOPER_USERNAME` and `DEVELOPER_PASSWORD` in `.env`
 
 ### Pre-commit Checklist & Code Quality
 
--   Lint staged PHP files: `npx --no-install lint-staged`
+The Husky `pre-commit` hook runs Pint, re-stages the fixes, then runs PHPStan.
+
 -   Code style check: `./vendor/bin/pint`
 -   Static analysis: `./vendor/bin/phpstan --memory-limit=2G analyse`
--   Run tests: `./vendor/bin/phpunit`
+-   Run tests: `composer test`
 
 > If you have issues committing, ensure pre-commit hooks are executable:
 >
@@ -205,22 +215,34 @@ Contains custom processors used to dynamically generate Swagger documentation (e
 > ```
 
 -   **Pint:** Run `./vendor/bin/pint` to auto-format code. VS Code users can bind Pint to `Ctrl+S` for instant formatting.
--   **Larastan/PHPStan:** Run `./vendor/bin/phpstan analyse` for static analysis.
+
+### AI Assistance
+
+-   `.ai/guidelines/basic-guidelines.md`: project coding guidelines for AI agents
+-   `.agents/skills/laravel`: Laravel API architecture, PHP standards, naming, responses, and Scramble documentation
+-   `.ai/skills/laravel-review-pr`: review a GitHub PR against the project rules
+-   Laravel Boost skills: general framework and package guidance
+-   Laravel Boost is installed (`composer require laravel/boost --dev` already done) and configured for Claude Code and Kiro
+
+Project guidelines live in `.ai/guidelines`, and project owned skills live in `.ai/skills`. Keep `.ai` and `.agents` as separate directories. Boost targets Claude Code and Kiro as configured in `boost.json`. Edit the guideline sources, then regenerate the agent instructions and skills with `php artisan boost:update --no-discover --no-interaction`.
+
+The skills.sh installation of `7span/skills` owns `.agents/skills/laravel` and is tracked in `skills-lock.json`. The `.ai/skills/laravel` symlink points to `.agents/skills/laravel`, letting Boost distribute that same skill to both agents without duplicating its source. Use `npx skills update` to update skills.sh installations, then run the Boost update command to synchronize agent files. Boost updates do not fetch new versions of the skills.sh skill.
+
+Keep `.claude/skills` and `.kiro/skills` as separate directories managed by the installers. Boost copies its packaged skills and links project skills when supported. Make persistent project changes in `.ai`, rather than editing generated copies.
 
 ---
 
 ## 🤝 Contributing
 
-Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
+Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change. Make sure Pint, PHPStan, and the test suite pass before pushing.
 
 ---
 
 ## 📄 License
 
-[MIT](LICENSE)
+[MIT](https://opensource.org/licenses/MIT)
 
 ---
 
 ## 💬 Support
-
 For questions, suggestions, or support, please open an issue or contact the maintainer.

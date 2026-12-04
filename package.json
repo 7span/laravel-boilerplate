@@ -1,21 +1,22 @@
 {
+    "$schema": "https://www.schemastore.org/package.json",
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "vite",
         "build": "vite build",
-        "prepare": "husky install"
+        "dev": "vite",
+        "openapi-ts": "openapi-ts",
+        "openapi-export:api": "php -d memory_limit=256M artisan scramble:export --api=default --path=api-contracts/specs/api-v1.json",
+        "openapi-export:admin": "php -d memory_limit=256M artisan scramble:export --api=admin --path=api-contracts/specs/admin-v1.json",
+        "openapi-export:all": "npm run openapi-export:api && npm run openapi-export:admin && npm run openapi-ts"
     },
     "devDependencies": {
-        "axios": "^1.6.4",
-        "husky": "^8.0.3",
-        "laravel-vite-plugin": "^1.0",
-        "lint-staged": "^15.2.2",
-        "vite": "^5.0"
-    },
-    "lint-staged": {
-        "**/*.php*": [
-            "./vendor/bin/duster fix"
-        ]
+        "@hey-api/openapi-ts": "^0.99.0",
+        "@tailwindcss/vite": "^4.0.0",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^3.1",
+        "tailwindcss": "^4.0.0",
+        "typescript": "^6.0.3",
+        "vite": "^8.0.0"
     }
 }
