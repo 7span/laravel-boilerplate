@@ -2,82 +2,68 @@
 
 namespace App\Traits;
 
-use App\Models\Media;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\AllowedInclude;
 
 /**
- * Shared query-related helpers for Eloquent models.
+ * Spatie Query Builder setup. Optional model properties:
  *
- * The following dynamic properties are expected to be defined
- * on models that use this trait when needed:
- *
- * @property array<string, array<string, class-string>> $relationship Relationships configuration.
- * @property array<int, string> $scopedFilters List of filter names treated as scoped filters.
- * @property array<int, string> $exactFilters List of filter names treated as exact filters.
- * @property string|null $defaultSort Default sort field (e.g. "-created_at").
- * @property array<int, string> $queryable Additional queryable fields.
+ * @property array<string, array<string, class-string>> $relationship e.g. ['user' => ['model' => User::class]]
+ * @property array<int, string> $queryable Extra fields not in $fillable, e.g. ['id', 'created_at']
+ * @property array<int, string> $exactFilters Fields filtered with "=" instead of LIKE, e.g. ['otp']
+ * @property array<int, string> $scopedFilters Fields filtered by a scope, e.g. ['is_read'] (needs scopeIsRead())
+ * @property string $defaultSort Sort used when the request has no sort, e.g. '-created_at'
  */
 trait BaseModel
 {
     use HasTranslations;
 
-    public function getQueryFields(): array
+    public function getQB(): QueryBuilder
     {
-        $_this = new self;
-        $fields = [];
+        $query = QueryBuilder::for(static::class)
+            ->allowedFields($this->getQueryFieldsWithRelationship())
+            ->allowedIncludes($this->getAllowedIncludes())
+            ->allowedFilters($this->getAllowedFilters())
+            ->allowedSorts($this->getQueryFields());
 
-        $default = $this->getQueryable();
-        foreach ($default as $field) {
-            $fields[] = $field;
+        if (isset($this->defaultSort)) {
+            $query->defaultSort($this->defaultSort);
         }
 
-        foreach ($_this->getFillable() as $field) {
-            $fields[] = $field;
-        }
-
-        return $fields;
+        return $query;
     }
 
+    /** $queryable (default ['id']) + $fillable. Also used by ResourceFilterable. */
+    public function getQueryFields(): array
+    {
+        return array_unique([...$this->getQueryable(), ...$this->getFillable()]);
+    }
+
+    /** Own fields + related fields prefixed with the table name, e.g. users.first_name */
     public function getQueryFieldsWithRelationship(): array
     {
         $fields = $this->getQueryFields();
-        $relationships = $this->getRelationship();
 
-        foreach ($relationships as $relationship) {
-            $relationshipObj = new $relationship['model'];
+        foreach ($this->getRelationship() as $relationship) {
+            $relationshipObj = new $relationship['model']();
             $tableName = $relationshipObj->getTable();
-            foreach ($relationshipObj->getFillable() as $field) {
+
+            $relatedFields = method_exists($relationshipObj, 'getQueryFields')
+                ? $relationshipObj->getQueryFields()
+                : $relationshipObj->getFillable();
+
+            foreach ($relatedFields as $field) {
                 $fields[] = $tableName . '.' . $field;
-            }
-            if (isset($relationshipObj->queryable)) {
-                foreach ($relationshipObj->queryable as $field) {
-                    $fields[] = $tableName . '.' . $field;
-                }
             }
         }
 
-        return $fields;
+        return array_unique($fields);
     }
 
     public function getRelationship(): array
     {
-        $relationship = $this->relationship ?? [];
-
-        // Always add 'media' relationship if not present
-        if (! array_key_exists('media', $relationship)) {
-            $relationship['media'] = [
-                'model' => Media::class,
-            ];
-        }
-
-        return $relationship;
-    }
-
-    public function getIncludes(): array
-    {
-        return array_keys($this->getRelationship());
+        return $this->relationship ?? [];
     }
 
     /**
@@ -86,7 +72,7 @@ trait BaseModel
     public function getAllowedIncludes(): array
     {
         $includes = [];
-        foreach ($this->getRelationship() as $alias => $rel) {
+        foreach (array_keys($this->getRelationship()) as $alias) {
             // Convert snake_case alias to camelCase method name
             $camel = lcfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', $alias))));
             $includes[] = AllowedInclude::relationship($alias, $camel);
@@ -95,75 +81,40 @@ trait BaseModel
         return $includes;
     }
 
-    public function getQB(): QueryBuilder
-    {
-        $this->addMediaToIncludes();
-
-        $queryBuilder = QueryBuilder::for(self::class)
-            ->allowedFields($this->getQueryFieldsWithRelationship())
-            ->allowedIncludes($this->getAllowedIncludes());
-
-        $filters = $this->getQueryFields();
-        if (isset($this->scopedFilters)) { // @phpstan-ignore isset.property, function.alreadyNarrowedType
-            foreach ($this->scopedFilters as $key => $value) {
-                // remove plain filter if scoped filter exists
-                $filters = array_filter($filters, fn ($v) => $v !== $value);
-                array_push($filters, AllowedFilter::scope($value));
-            }
-        }
-        if (isset($this->exactFilters)) { // @phpstan-ignore isset.property, function.alreadyNarrowedType
-            foreach ($this->exactFilters as $key => $value) {
-                array_push($filters, AllowedFilter::exact($value));
-            }
-        }
-        $queryBuilder->allowedFilters($filters);
-
-        if (isset($this->defaultSort)) { // @phpstan-ignore isset.property, function.alreadyNarrowedType
-            $queryBuilder->defaultSort($this->defaultSort);
-        }
-
-        $queryBuilder->allowedSorts($this->getQueryFields());
-
-        return $queryBuilder;
-    }
-
     /**
-     * GET /users?append=display_status,display_name
-     * This will append this attributes to the response.
-     *
-     * If you define a protected property in model : protected $appends = ['display_status'];
-     * Then 'display_status' will be appended to the response by default.
+     * GET /users?appends=display_status,display_mobile_no
+     * Adds the requested accessors to the default $appends of the model.
      */
     public function getAppends(): array
     {
-        $appendParam = request()->get('appends', '');
-        $appendArray = is_string($appendParam) ? explode(',', $appendParam) : [];
+        $requested = explode(',', (string) request()->get('appends', ''));
+        $allowed = array_filter($requested, fn ($name) => $name !== '' && $this->hasAttribute($name));
 
-        $allowedAppends = array_filter($appendArray, function ($value) {
-            return ! empty($value) && $this->hasAttribute($value);
-        });
-
-        return array_merge($allowedAppends, $this->appends);
+        return array_unique([...$this->appends, ...$allowed]);
     }
 
     /**
-     * Example: GET /api/users?media=profile_image
-     *
-     * Dynamically adds the 'media' relationship to the 'include' query parameter
-     * if the 'media' parameter is present in the request that prevent from n+1 query.
+     * Each field gets exactly one filter type:
+     * - scope:   fields in $scopedFilters   filter[is_read]=1  -> scopeIsRead()
+     * - exact:   fields in $exactFilters    filter[otp]=12     -> otp = 12
+     * - partial: every other field          filter[name]=ind   -> name LIKE %ind%
      */
-    protected function addMediaToIncludes(): void
+    protected function getAllowedFilters(): array
     {
-        $request = request();
-        $includes = explode(',', $request->query('include', ''));
+        $fields = $this->getQueryFields();
+        $scoped = $this->scopedFilters ?? [];
 
-        if ($request->filled('media') && ! in_array('media', $includes)) {
-            $includes[] = 'media';
-            $request->merge(['include' => implode(',', $includes)]);
-        }
+        $exact = array_diff($this->exactFilters ?? [], $scoped);
+        $partial = array_diff($fields, $exact, $scoped);
+
+        return [
+            ...$partial,
+            ...array_map(fn ($field) => AllowedFilter::exact($field), $exact),
+            ...array_map(fn ($field) => AllowedFilter::scope($field), $scoped),
+        ];
     }
 
-    private function getQueryable()
+    private function getQueryable(): array
     {
         return ! empty($this->queryable) ? $this->queryable : ['id'];
     }
