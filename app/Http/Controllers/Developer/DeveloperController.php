@@ -12,7 +12,7 @@ class DeveloperController extends Controller
         $auth = resolve('littlegatekeeper');
         $loginSuccess = $auth->attempt($request->toArray());
         if (! $loginSuccess) {
-            return redirect()->back()->withErrors(['message', 'Invalid credencials.']);
+            return redirect()->back()->withErrors(['username' => 'Invalid credentials.']);
         }
 
         return redirect()->route('developer.dashboard');

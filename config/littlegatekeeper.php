@@ -2,8 +2,8 @@
 
 return [
     // Login credentials
-    'username' => env('DEVELOPER_USERNAME', 'default_username'),
-    'password' => env('DEVELOPER_PASSWORD', 'default_password'),
+    'username' => env('DEVELOPER_USERNAME'),
+    'password' => env('DEVELOPER_PASSWORD'),
 
     // The key as which the littlegatekeeper session is stored
     'sessionKey' => 'littlegatekeeper.loggedin',
