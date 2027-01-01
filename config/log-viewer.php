@@ -86,6 +86,7 @@ return [
 
     'api_middleware' => [
         Opcodes\LogViewer\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
+        'developer',
         Opcodes\LogViewer\Http\Middleware\AuthorizeLogViewer::class,
     ],
 
