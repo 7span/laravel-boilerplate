@@ -5,6 +5,7 @@ namespace App\Traits;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\AllowedInclude;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * Spatie Query Builder setup. Optional model properties:
